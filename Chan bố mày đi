@@ -18,6 +18,7 @@ local function B(y,t,f) local b=Instance.new("TextButton",mf) b.Size=UDim2.new(1
 Instance.new("UICorner",b).CornerRadius=UDim.new(0,6) b.MouseButton1Click:Connect(function()f(b)end) return b end
 local function ON(b,o,t1,t2) b.Text=o and t1 or t2 b.BackgroundColor3=o and Color3.fromRGB(50,180,90)or Color3.fromRGB(45,100,200) end
 
+-- ESP
 local f=Instance.new("Folder",sg) f.Name="ESP"
 local cons={}
 local function add(c) local h=c:FindFirstChild("HumanoidRootPart") local hm=c:FindFirstChild("Humanoid") if not h or not hm then return end
@@ -31,15 +32,17 @@ B(42,"👁 ESP Player: OFF",function(b) es=not es ON(b,es,"👁 ESP Player: ON",
 f:ClearAllChildren() for _,x in ipairs(cons)do x:Disconnect()end cons={}
 if es then for _,p in ipairs(game:GetService("Players"):GetPlayers())do if p~=P and p.Character then add(p.Character)end end end end)
 
+-- NOCLIP
 local cn=false
 B(78,"🧱 No Clip: OFF",function(b) cn=not cn ON(b,cn,"🧱 No Clip: ON","🧱 No Clip: OFF") end)
 RS.Stepped:Connect(function() if cn and P.Character then for _,v in ipairs(P.Character:GetDescendants())do if v:IsA("BasePart")then v.CanCollide=false end end end end)
 
+-- SPEED
 local spd=false
 B(114,"🏃 Tốc độ: OFF",function(b) spd=not spd ON(b,spd,"🏃 Tốc độ: ON","🏃 Tốc độ: OFF")
 if P.Character and P.Character:FindFirstChild("Humanoid")then P.Character.Humanoid.WalkSpeed=spd and 80 or 16 end end)
 
--- ===== FLY =====
+-- FLY (sửa lỗi deadlock)
 local fl=false
 local flySpeed=50
 local speedList={50,100,150,200}
@@ -48,16 +51,9 @@ local speedIdx=1
 local flyBtn=B(150,"✈️ Fly: OFF",function(b)
     fl=not fl
     ON(b,fl,"✈️ Fly: ON","✈️ Fly: OFF")
-    if fl then
-        local c=P.Character
-        if c and c:FindFirstChild("Humanoid") then
-            c.Humanoid.PlatformStand=true
-        end
-    else
-        local c=P.Character
-        if c and c:FindFirstChild("Humanoid") then
-            c.Humanoid.PlatformStand=false
-        end
+    local c=P.Character
+    if c and c:FindFirstChild("Humanoid") then
+        c.Humanoid.PlatformStand = fl
     end
 end)
 
@@ -67,7 +63,7 @@ B(186,"⚡ Tốc độ bay: 50",function(b)
     b.Text="⚡ Tốc độ bay: "..flySpeed
 end)
 
-RS.RenderStepped:Connect(function()
+RS.RenderStepped:Connect(function(dt)
     if not fl then return end
     local c=P.Character
     if not c then return end
@@ -84,10 +80,11 @@ RS.RenderStepped:Connect(function()
     if UIS:IsKeyDown(Enum.KeyCode.Space) then dir+=Vector3.new(0,1,0) end
     if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then dir-=Vector3.new(0,1,0) end
     if dir.Magnitude>0 then
-        hrp.CFrame=hrp.CFrame+dir.Unit*flySpeed*RS.RenderStepped:Wait()
+        hrp.CFrame=hrp.CFrame+dir.Unit*flySpeed*dt
     end
 end)
 
+-- Mở/đóng menu
 local tg=Instance.new("TextButton",sg) tg.Size=UDim2.new(0,42,0,42) tg.Position=UDim2.new(0,10,0,10) tg.BackgroundColor3=Color3.fromRGB(40,40,60) tg.Text="MĐ" tg.TextColor3=Color3.fromRGB(255,200,50) tg.Font=Enum.Font.GothamBlack tg.TextSize=16 tg.Visible=false
 Instance.new("UICorner",tg).CornerRadius=UDim.new(0,8)
 cl.MouseButton1Click:Connect(function() mf.Visible=false tg.Visible=true end)
