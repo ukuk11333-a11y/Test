@@ -1,12 +1,14 @@
 local P=game:GetService("Players").LocalPlayer
 local RS=game:GetService("RunService")
 local UIS=game:GetService("UserInputService")
+local TS=game:GetService("TeleportService")
+local HS=game:GetService("HttpService")
 local sg=Instance.new("ScreenGui",RS:IsStudio()and script.Parent or game:GetService("CoreGui"))
 sg.Name="MĐ" sg.ResetOnSpawn=false
 
 local mf=Instance.new("Frame",sg)
-mf.Size=UDim2.new(0,260,0,360)
-mf.Position=UDim2.new(.5,-130,.5,-180)
+mf.Size=UDim2.new(0,260,0,380)
+mf.Position=UDim2.new(.5,-130,.5,-190)
 mf.BackgroundColor3=Color3.fromRGB(22,22,32)
 mf.Active=true mf.Draggable=true
 Instance.new("UICorner",mf).CornerRadius=UDim.new(0,10)
@@ -39,7 +41,7 @@ content.Size=UDim2.new(1,-20,1,-90) content.Position=UDim2.new(0,10,0,88)
 content.BackgroundTransparency=1
 
 local tabs,pages={},{}
-local tabNames={"Tốc Độ","Biến Hình","Khác"}
+local tabNames={"Tốc Độ","Biến Hình","Xe & Khác"}
 local function switchTab(i)
     for j,p in ipairs(pages)do p.Visible=(j==i) end
     for j,t in ipairs(tabs)do
@@ -75,30 +77,12 @@ local function ON(b,o,t1,t2)
     b.BackgroundColor3=o and Color3.fromRGB(50,180,90)or Color3.fromRGB(45,100,200)
 end
 
--- Chọn player mục tiêu
-local targetPlayer=nil
-local targetBtn=B(pages[2],"🎯 Chọn mục tiêu",function()
-    local list={}
-    for _,p in ipairs(game:GetService("Players"):GetPlayers())do
-        if p~=P and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then
-            table.insert(list,p)
-        end
-    end
-    if #list==0 then return end
-    local idx=1
-    for i,p in ipairs(list)do
-        if p==targetPlayer then idx=i%#list+1 break end
-    end
-    targetPlayer=list[idx]
-    targetBtn.Text="🎯 Mục tiêu: "..targetPlayer.Name
-end)
-
 -- ===== TAB 1: TỐC ĐỘ =====
 local spd=false
 local runSpeed=32
 local speedList={32,100,300,600,1000}
 local speedIdx=1
-local speedBtn=B(pages[1],"🏃 Tốc độ: OFF",function(b)
+B(pages[1],"🏃 Tốc độ: OFF",function(b)
     spd=not spd ON(b,spd,"🏃 Tốc độ: ON","🏃 Tốc độ: OFF")
     local c=P.Character
     if c and c:FindFirstChild("Humanoid")then
@@ -125,9 +109,7 @@ local function restoreCharacter()
     local c=P.Character
     if not c then return end
     for _,v in ipairs(c:GetDescendants())do
-        if v:IsA("BasePart")then
-            v.Transparency=0 v.CanCollide=true v.Anchored=false
-        end
+        if v:IsA("BasePart")then v.Transparency=0 v.CanCollide=true v.Anchored=false end
         if v:IsA("Decal")then v.Transparency=0 end
     end
     local hum=c:FindFirstChild("Humanoid")
@@ -279,10 +261,7 @@ local function buildGodDragon(cf)
 end
 
 local function startMode(mode,btn,builder)
-    if activeMode==mode then
-        stopAll()
-        return
-    end
+    if activeMode==mode then stopAll() return end
     stopAll()
     local c=P.Character
     if not c then return end
@@ -329,16 +308,27 @@ buttonMap.robot=B(pages[2],"🤖 Robot: OFF",function(b) startMode("robot",b,bui
 buttonMap.dragon=B(pages[2],"🐉 Rồng: OFF",function(b) startMode("dragon",b,buildDragon) end)
 buttonMap.god=B(pages[2],"🌟 Thần Rồng: OFF",function(b) startMode("god",b,buildGodDragon) end)
 
--- ===== PHUN LỬA KILL =====
+-- Phun lửa kill
+local targetPlayer=nil
+local targetBtn=B(pages[2],"🎯 Chọn mục tiêu",function()
+    local list={}
+    for _,p in ipairs(game:GetService("Players"):GetPlayers())do
+        if p~=P and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then table.insert(list,p) end
+    end
+    if #list==0 then return end
+    local idx=1
+    for i,p in ipairs(list)do if p==targetPlayer then idx=i%#list+1 break end end
+    targetPlayer=list[idx]
+    targetBtn.Text="🎯 Mục tiêu: "..targetPlayer.Name
+end)
+
 local function getTarget()
     if targetPlayer and targetPlayer.Character then
         local t=targetPlayer.Character:FindFirstChild("HumanoidRootPart")
         if t then return t end
     end
-    local c=P.Character
-    if not c then return nil end
-    local hrp=c:FindFirstChild("HumanoidRootPart")
-    if not hrp then return nil end
+    local c=P.Character if not c then return nil end
+    local hrp=c:FindFirstChild("HumanoidRootPart") if not hrp then return nil end
     local best,bestDist=nil,math.huge
     for _,p in ipairs(game:GetService("Players"):GetPlayers())do
         if p~=P and p.Character then
@@ -355,36 +345,26 @@ end
 B(pages[2],"🔥 Phun Lửa (KILL)",function()
     if activeMode~="dragon" and activeMode~="god" then return end
     if not activeBody then return end
-    local target=getTarget()
-    if not target then return end
-
+    local target=getTarget() if not target then return end
     local startPos=activeBody.Position+activeBody.CFrame.LookVector*6
     local endPos=target.Position
     local fire=Instance.new("Part",workspace)
-    fire.Shape=Enum.PartType.Ball
-    fire.Size=Vector3.new(3,3,3)
+    fire.Shape=Enum.PartType.Ball fire.Size=Vector3.new(3,3,3)
     fire.Color=activeMode=="god"and Color3.fromRGB(255,200,0)or Color3.fromRGB(255,100,0)
-    fire.Material=Enum.Material.Neon
-    fire.Anchored=true fire.CanCollide=false
-
+    fire.Material=Enum.Material.Neon fire.Anchored=true fire.CanCollide=false
     for i=0,25 do
         if not fire.Parent then break end
         fire.Position=startPos:Lerp(endPos,i/25)
         task.wait(0.02)
     end
-
-    -- KILL player mục tiêu (gây damage cực lớn)
-    local victim=target.Parent
-    local hm=victim and victim:FindFirstChild("Humanoid")
+    local hm=target.Parent and target.Parent:FindFirstChild("Humanoid")
     if hm then
-        hm:TakeDamage(hm.MaxHealth*10) -- damage khổng lồ → chết ngay
-        -- Thêm hiệu ứng lửa nổ tại chỗ
+        hm:TakeDamage(hm.MaxHealth*10)
         for _=1,10 do
             local p=Instance.new("Part",workspace)
             p.Shape=Enum.PartType.Ball p.Size=Vector3.new(1.5,1.5,1.5)
             p.Color=activeMode=="god"and Color3.fromRGB(255,220,0)or Color3.fromRGB(255,80,0)
-            p.Material=Enum.Material.Neon
-            p.Anchored=true p.CanCollide=false
+            p.Material=Enum.Material.Neon p.Anchored=true p.CanCollide=false
             p.Position=endPos+Vector3.new(math.random(-3,3),math.random(0,4),math.random(-3,3))
             task.wait(0.03) p:Destroy()
         end
@@ -392,191 +372,138 @@ B(pages[2],"🔥 Phun Lửa (KILL)",function()
     fire:Destroy()
 end)
 
--- ===== TAB 3: KHÁC =====
-local lgOn=false
-B(pages[3],"🚀 Giảm Lag: OFF",function(b)
-    lgOn=not lgOn ON(b,lgOn,"🚀 Giảm Lag: ON","🚀 Giảm Lag: OFF")
-    local LT=game:GetService("Lighting")
-    if lgOn then
-        LT.GlobalShadows=false LT.FogEnd=1000000
-        LT.EnvironmentDiffuseScale=0 LT.EnvironmentSpecularScale=0
-        for _,v in ipairs(workspace:GetDescendants())do
-            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then v.Enabled=false end
-        end
-    else
-        LT.GlobalShadows=true LT.FogEnd=100000
-        LT.EnvironmentDiffuseScale=1 LT.EnvironmentSpecularScale=1
-        for _,v in ipairs(workspace:GetDescendants())do
-            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then v.Enabled=true end
-        end
-    end
-end)
+-- ===== TAB 3: XE & KHÁC =====
+-- TẠO XE Ô TÔ THẬT (ngồi vào và lái bằng WASD)
+local spawnedCar=nil
+local carSeat=nil
+local carConn=nil
 
-local tg=Instance.new("TextButton",sg)
-tg.Size=UDim2.new(0,48,0,48) tg.Position=UDim2.new(0,10,0,10)
-tg.BackgroundColor3=Color3.fromRGB(38,38,52) tg.Text="MĐ"
-tg.TextColor3=Color3.fromRGB(255,200,50) tg.Font=Enum.Font.GothamBlack
-tg.TextSize=18 tg.Visible=false
-Instance.new("UICorner",tg).CornerRadius=UDim.new(0,10)
-
-cl.MouseButton1Click:Connect(function() mf.Visible=false tg.Visible=true end)
-tg.MouseButton1Click:Connect(function() mf.Visible=true tg.Visible=false end)
-switchTab(1)
-print("Menu MĐ đã chạy!")claw=Instance.new("Part",m)
-        claw.Size=Vector3.new(1,1,2) claw.CFrame=cf*CFrame.new(s*3,0.5,7)
-        claw.Color=Color3.fromRGB(255,220,80) claw.Material=Enum.Material.Neon
-        claw.Anchored=false
-        weldTo(head,claw)
-    end
-    for i=1,4 do
-        local tail=Instance.new("Part",m)
-        tail.Shape=Enum.PartType.Ball
-        tail.Size=Vector3.new(4-i*0.7,4-i*0.7,2.5) tail.CFrame=cf*CFrame.new(0,0.8,-7-i*2.3)
-        tail.Color=Color3.fromRGB(255,180,40) tail.Material=Enum.Material.Neon
-        tail.Anchored=false
-        weldTo(body,tail)
-    end
-    return m,body
+local function destroySpawnedCar()
+    if carConn then carConn:Disconnect() carConn=nil end
+    if spawnedCar then spawnedCar:Destroy() spawnedCar=nil end
+    carSeat=nil
 end
 
-local function startMode(mode,btn,builder)
-    if activeMode==mode then
-        stopAll()
-        ON(btn,false,btn.Text,btn.Text)
+B(pages[3],"🚙 Tạo Xe Ô Tô",function(b)
+    if spawnedCar then
+        destroySpawnedCar()
+        b.Text="🚙 Tạo Xe Ô Tô"
         return
     end
-    stopAll()
     local c=P.Character
     if not c then return end
     local hrp=c:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
-    hideChar(c)
-    activeModel,activeBody=builder(hrp.CFrame)
-    activeModel.Parent=workspace
-    activeMode=mode
 
-    local att=Instance.new("Attachment",activeBody)
-    local vel=Instance.new("LinearVelocity",activeBody)
+    local model=Instance.new("Model") model.Name="OTo"
+    model.Parent=workspace
+
+    -- Thân xe
+    local body=Instance.new("Part",model)
+    body.Name="Body" body.Size=Vector3.new(5,1.5,8)
+    body.CFrame=hrp.CFrame*CFrame.new(0,-1,3)
+    body.Color=Color3.fromRGB(220,30,30) body.Material=Enum.Material.Metal
+    body.Anchored=false body.CanCollide=true
+
+    -- Ghế ngồi (Seat)
+    local seat=Instance.new("Seat",model)
+    seat.Name="DriverSeat" seat.Size=Vector3.new(2,0.5,2)
+    seat.CFrame=body.CFrame*CFrame.new(0,1.2,0)
+    seat.Color=Color3.fromRGB(30,30,30) seat.TopSurface=Enum.SurfaceType.Smooth
+    seat.Anchored=false
+    seat.Parent=model
+    local w=Instance.new("WeldConstraint",seat) w.Part0=body w.Part1=seat
+    carSeat=seat
+
+    -- Nóc xe
+    local roof=Instance.new("Part",model)
+    roof.Size=Vector3.new(3.5,1.5,3.5) roof.CFrame=body.CFrame*CFrame.new(0,2.5,-0.5)
+    roof.Color=Color3.fromRGB(30,30,30) roof.Material=Enum.Material.Metal
+    roof.Anchored=false
+    local w2=Instance.new("WeldConstraint",roof) w2.Part0=body w2.Part1=roof
+
+    -- 4 bánh
+    for s=-1,1,2 do
+        for z=-1,1,2 do
+            local wheel=Instance.new("Part",model)
+            wheel.Shape=Enum.PartType.Cylinder
+            wheel.Size=Vector3.new(1.5,2,2)
+            wheel.CFrame=body.CFrame*CFrame.new(s*2.2,-0.8,z*2.5)*CFrame.Angles(0,0,math.rad(90))
+            wheel.Color=Color3.fromRGB(15,15,15) wheel.Material=Enum.Material.Rubber
+            wheel.Anchored=false
+            local ww=Instance.new("WeldConstraint",wheel) ww.Part0=body ww.Part1=wheel
+        end
+    end
+
+    -- Tự động ngồi vào ghế
+    task.wait(0.1)
+    local hum=c:FindFirstChild("Humanoid")
+    if hum and seat then
+        seat:Sit(hum)
+    end
+
+    spawnedCar=model
+    b.Text="🚙 Xóa Xe"
+
+    -- Điều khiển xe: ghế di chuyển theo WASD
+    local att=Instance.new("Attachment",body)
+    local vel=Instance.new("LinearVelocity",body)
     vel.Attachment0=att vel.MaxForce=1e6 vel.Velocity=Vector3.zero
-    local gyro=Instance.new("AlignOrientation",activeBody)
-    gyro.Mode=Enum.OrientationAlignmentMode.OneAttachment
-    gyro.Attachment0=att gyro.MaxTorque=1e6 gyro.RigidityEnabled=true
+    vel.RelativeTo=Enum.ActuatorRelativeTo.World
 
-    activeConn=RS.RenderStepped:Connect(function(dt)
-        if not activeModel or not activeBody or not activeBody.Parent then return end
+    carConn=RS.RenderStepped:Connect(function(dt)
+        if not spawnedCar or not body.Parent then destroySpawnedCar() b.Text="🚙 Tạo Xe Ô Tô" return end
+        if not carSeat or not carSeat.Occupant then
+            vel.Velocity=Vector3.zero
+            return
+        end
         local cam=workspace.CurrentCamera
         local dir=Vector3.zero
         if UIS:IsKeyDown(Enum.KeyCode.W)then dir+=cam.CFrame.LookVector end
         if UIS:IsKeyDown(Enum.KeyCode.S)then dir-=cam.CFrame.LookVector end
         if UIS:IsKeyDown(Enum.KeyCode.A)then dir-=cam.CFrame.RightVector end
         if UIS:IsKeyDown(Enum.KeyCode.D)then dir+=cam.CFrame.RightVector end
-        if mode=="god" or mode=="dragon" then
-            if UIS:IsKeyDown(Enum.KeyCode.Space)then dir+=Vector3.new(0,1,0) end
-            if UIS:IsKeyDown(Enum.KeyCode.LeftControl)then dir-=Vector3.new(0,1,0) end
-        end
-        local speed=math.max(runSpeed, mode=="god" and 150 or (mode=="dragon" and 80 or 40))
-        vel.Velocity=dir.Magnitude>0 and dir.Unit*speed or Vector3.zero
-        gyro.CFrame=cam.CFrame
-        local root=c:FindFirstChild("HumanoidRootPart")
-        if root then
-            local offset=(mode=="god" or mode=="dragon")and Vector3.new(0,0,0)or Vector3.new(0,2,0)
-            root.CFrame=activeBody.CFrame+offset
+        dir=Vector3.new(dir.X,0,dir.Z)
+        if dir.Magnitude>0 then
+            vel.Velocity=dir.Unit*math.max(runSpeed,50)
+            -- Xoay xe theo hướng di chuyển
+            body.CFrame=CFrame.new(body.Position,body.Position+dir.Unit)
+        else
+            vel.Velocity=Vector3.zero
         end
     end)
+end)
 
-    for k,b in pairs(buttonMap)do
-        b.BackgroundColor3=(k==mode)and Color3.fromRGB(50,180,90)or Color3.fromRGB(45,100,200)
+-- ===== HOP SERVER =====
+local hopBtn=B(pages[3],"🌐 Hop Server (tự động)",function(b)
+    b.Text="🌐 Đang tìm server..."
+    local url="https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?limit=100"
+    local ok,res=pcall(function()
+        return HS:GetAsync(url)
+    end)
+    if not ok or not res then
+        b.Text="🌐 Lỗi - thử lại"
+        task.wait(1.5)
+        b.Text="🌐 Hop Server (tự động)"
+        return
     end
-end
-
-buttonMap.car=B(pages[2],"🚗 Xe Hơi: OFF",function(b)
-    startMode("car",b,buildCar)
-end)
-buttonMap.robot=B(pages[2],"🤖 Robot: OFF",function(b)
-    startMode("robot",b,buildRobot)
-end)
-buttonMap.dragon=B(pages[2],"🐉 Rồng: OFF",function(b)
-    startMode("dragon",b,buildDragon)
-end)
-buttonMap.god=B(pages[2],"🌟 Thần Rồng: OFF",function(b)
-    startMode("god",b,buildGodDragon)
-end)
-
--- Phun lửa (chỉ hoạt động khi là Rồng hoặc Thần Rồng)
-B(pages[2],"🔥 Phun Lửa",function()
-    if activeMode~="dragon" and activeMode~="god" then return end
-    if not activeBody then return end
-    local c=P.Character if not c then return end
-    local hrp=c:FindFirstChild("HumanoidRootPart")if not hrp then return end
-    local target=nil
-    for _,p in ipairs(game:GetService("Players"):GetPlayers())do
-        if p~=P and p.Character then
-            local t=p.Character:FindFirstChild("HumanoidRootPart")
-            if t then
-                if not target or (t.Position-hrp.Position).Magnitude<(target.Position-hrp.Position).Magnitude then
-                    target=t
-                end
-            end
+    local data=HS:JSONDecode(res)
+    local list=data.data or {}
+    local servers={}
+    for _,s in ipairs(list)do
+        if s.id~=game.JobId and s.playing<s.maxPlayers then
+            table.insert(servers,s.id)
         end
     end
-    if not target then return end
-    local fire=Instance.new("Part",workspace)
-    fire.Shape=Enum.PartType.Ball
-    fire.Size=Vector3.new(2,2,2)
-    fire.Color=activeMode=="god"and Color3.fromRGB(255,200,0)or Color3.fromRGB(255,100,0)
-    fire.Material=Enum.Material.Neon
-    fire.Anchored=true fire.CanCollide=false
-    local startPos=activeBody.Position+activeBody.CFrame.LookVector*6
-    local endPos=target.Position
-    for i=0,30 do
-        if not fire.Parent then break end
-        fire.Position=startPos:Lerp(endPos,i/30)
-        task.wait(0.02)
+    if #servers==0 then
+        b.Text="🌐 Không có server khác"
+        task.wait(1.5)
+        b.Text="🌐 Hop Server (tự động)"
+        return
     end
-    local hm=target.Parent and target.Parent:FindFirstChild("Humanoid")
-    if hm then hm:TakeDamage(activeMode=="god"and 30 or 15) end
-    for _=1,6 do
-        local p=Instance.new("Part",workspace)
-        p.Shape=Enum.PartType.Ball p.Size=Vector3.new(1,1,1)
-        p.Color=activeMode=="god"and Color3.fromRGB(255,220,0)or Color3.fromRGB(255,80,0)
-        p.Material=Enum.Material.Neon
-        p.Anchored=true p.CanCollide=false
-        p.Position=endPos+Vector3.new(math.random(-2,2),math.random(0,3),math.random(-2,2))
-        task.wait(0.04) p:Destroy()
-    end
-    fire:Destroy()
+    local chosen=servers[math.random(1,#servers)]
+    b.Text="🌐 Đang chuyển..."
+    TS:TeleportToPlaceInstance(game.PlaceId,chosen,P)
 end)
 
--- ===== TAB 3: KHÁC =====
-local lgOn=false
-B(pages[3],"🚀 Giảm Lag: OFF",function(b)
-    lgOn=not lgOn ON(b,lgOn,"🚀 Giảm Lag: ON","🚀 Giảm Lag: OFF")
-    local LT=game:GetService("Lighting")
-    if lgOn then
-        LT.GlobalShadows=false LT.FogEnd=1000000
-        LT.EnvironmentDiffuseScale=0 LT.EnvironmentSpecularScale=0
-        for _,v in ipairs(workspace:GetDescendants())do
-            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then v.Enabled=false end
-        end
-    else
-        LT.GlobalShadows=true LT.FogEnd=100000
-        LT.EnvironmentDiffuseScale=1 LT.EnvironmentSpecularScale=1
-        for _,v in ipairs(workspace:GetDescendants())do
-            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then v.Enabled=true end
-        end
-    end
-end)
-
--- ===== NÚT GỌI LẠI MENU =====
-local tg=Instance.new("TextButton",sg)
-tg.Size=UDim2.new(0,48,0,48) tg.Position=UDim2.new(0,10,0,10)
-tg.BackgroundColor3=Color3.fromRGB(38,38,52) tg.Text="MĐ"
-tg.TextColor3=Color3.fromRGB(255,200,50) tg.Font=Enum.Font.GothamBlack
-tg.TextSize=18 tg.Visible=false
-Instance.new("UICorner",tg).CornerRadius=UDim.new(0,10)
-
-cl.MouseButton1Click:Connect(function() mf.Visible=false tg.Visible=true end)
-tg.MouseButton1Click:Connect(function() mf.Visible=true tg.Visible=false end)
-
-switchTab(1)
-print("Menu MĐ đã chạy!")
+-- ===== GIẢM LAG
