@@ -1,71 +1,175 @@
-local P=game:GetService("Players").LocalPlayer
-local RS=game:GetService("RunService")
-local UIS=game:GetService("UserInputService")
-local sg=Instance.new("ScreenGui",RS:IsStudio()and script.Parent or game:GetService("CoreGui"))
-sg.Name="Chan bố mày đi" sg.ResetOnSpawn=false
+--[[
+    SCRIPT MENU LUA HOÀN CHỈNH
+    Chạy trong Roblox Studio (LocalScript) hoặc executor
+]]
 
-local mf=Instance.new("Frame",sg) mf.Size=UDim2.new(0,220,0,205) mf.Position=UDim2.new(.5,-110,.5,-102) mf.BackgroundColor3=Color3.fromRGB(25,25,35) mf.Draggable=true
-Instance.new("UICorner",mf).CornerRadius=UDim.new(0,8)
+local isStudio = game:GetService("RunService"):IsStudio()
+local parentGui = isStudio and script.Parent or game:GetService("CoreGui")
 
-local lg=Instance.new("TextLabel",mf) lg.Size=UDim2.new(0,32,0,32) lg.Position=UDim2.new(0,8,0,6) lg.BackgroundColor3=Color3.fromRGB(45,100,200) lg.Text="MĐ" lg.TextColor3=Color3.fromRGB(255,200,50) lg.Font=Enum.Font.GothamBlack lg.TextSize=16
-Instance.new("UICorner",lg).CornerRadius=UDim.new(0,6)
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MyMenu"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = parentGui
 
-local tl=Instance.new("TextLabel",mf) tl.Size=UDim2.new(1,-90,0,32) tl.Position=UDim2.new(0,46,0,6) tl.BackgroundTransparency=1 tl.Text="Chan bố mày đi" tl.TextColor3=Color3.new(1,1,1) tl.Font=Enum.Font.GothamBold tl.TextSize=14 tl.TextXAlignment=Enum.TextXAlignment.Left
-local cl=Instance.new("TextButton",mf) cl.Size=UDim2.new(0,26,0,26) cl.Position=UDim2.new(1,-34,0,9) cl.BackgroundColor3=Color3.fromRGB(220,60,60) cl.Text="✕" cl.TextColor3=Color3.new(1,1,1) cl.Font=Enum.Font.GothamBold
-Instance.new("UICorner",cl).CornerRadius=UDim.new(0,6)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 240, 0, 320)
+MainFrame.Position = UDim2.new(0.5, -120, 0.5, -160)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
 
-local function B(y,t,f) local b=Instance.new("TextButton",mf) b.Size=UDim2.new(1,-20,0,34) b.Position=UDim2.new(0,10,0,y) b.BackgroundColor3=Color3.fromRGB(45,100,200) b.Text=t b.TextColor3=Color3.new(1,1,1) b.Font=Enum.Font.GothamBold b.TextSize=13
-Instance.new("UICorner",b).CornerRadius=UDim.new(0,6) b.MouseButton1Click:Connect(function()f(b)end) end
-local function ON(b,o,t1,t2) b.Text=o and t1 or t2 b.BackgroundColor3=o and Color3.fromRGB(50,180,90)or Color3.fromRGB(45,100,200) end
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 8)
+Corner.Parent = MainFrame
 
-local f=Instance.new("Folder",sg) f.Name="ESP"
-local cons={}
-local function add(c) local h=c:FindFirstChild("HumanoidRootPart") local hm=c:FindFirstChild("Humanoid") if not h or not hm then return end
-local bx=Instance.new("BoxHandleAdornment",f) bx.Adornee=h bx.AlwaysOnTop=true bx.Size=Vector3.new(4,5,4) bx.Color3=Color3.fromRGB(255,60,60) bx.Transparency=.4
-local bg=Instance.new("BillboardGui",f) bg.Adornee=h bg.AlwaysOnTop=true bg.Size=UDim2.new(0,120,0,30) bg.StudsOffset=Vector3.new(0,3.2,0)
-local tx=Instance.new("TextLabel",bg) tx.Size=UDim2.new(1,0,1,0) tx.BackgroundTransparency=1 tx.Text=c.Name tx.TextColor3=Color3.new(1,1,1) tx.Font=Enum.Font.GothamBold tx.TextSize=12 tx.TextStrokeTransparency=0
-cons[#cons+1]=RS.RenderStepped:Connect(function() if P.Character and hm.Parent then tx.Text=c.Name.." | "..math.floor((h.Position-P.Character.HumanoidRootPart.Position).Magnitude).."m" end end) end
+local TitleBar = Instance.new("Frame")
+TitleBar.Name = "TitleBar"
+TitleBar.Size = UDim2.new(1, 0, 0, 40)
+TitleBar.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = MainFrame
 
-local es=false
-B(42,"👁 ESP Player: OFF",function(b) es=not es ON(b,es,"👁 ESP Player: ON","👁 ESP Player: OFF")
-f:ClearAllChildren() for _,x in ipairs(cons)do x:Disconnect()end cons={}
-if es then for _,p in ipairs(game:GetService("Players"):GetPlayers())do if p~=P and p.Character then add(p.Character)end end end end)
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 8)
+TitleCorner.Parent = TitleBar
 
-local cn=false
-B(78,"🧱 No Clip: OFF",function(b) cn=not cn ON(b,cn,"🧱 No Clip: ON","🧱 No Clip: OFF")
-if P.Character then for _,v in ipairs(P.Character:GetDescendants())do if v:IsA("BasePart")then v.CanCollide=not cn end end end end)
-RS.Stepped:Connect(function() if cn and P.Character then for _,v in ipairs(P.Character:GetDescendants())do if v:IsA("BasePart")then v.CanCollide=false end end end end)
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, -40, 1, 0)
+TitleLabel.Position = UDim2.new(0, 10, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "⚡ MENU"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 18
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = TitleBar
 
-local spd=false
-B(114,"🏃 Tốc độ: OFF",function(b) spd=not spd ON(b,spd,"🏃 Tốc độ: ON","🏃 Tốc độ: OFF")
-if P.Character and P.Character:FindFirstChild("Humanoid")then P.Character.Humanoid.WalkSpeed=spd and 80 or 16 end end)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -35, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 16
+CloseBtn.Parent = TitleBar
 
-local fl=false
-local bv,bg2
-B(150,"✈️ Fly: OFF",function(b) fl=not fl ON(b,fl,"✈️ Fly: ON","✈️ Fly: OFF")
-local c=P.Character local hrp=c and c:FindFirstChild("HumanoidRootPart")
-if not hrp then fl=false ON(b,false,"✈️ Fly: ON","✈️ Fly: OFF") return end
-if fl then
-    bv=Instance.new("BodyVelocity",hrp) bv.MaxForce=Vector3.new(1e6,1e6,1e6) bv.Velocity=Vector3.zero
-    bg2=Instance.new("BodyGyro",hrp) bg2.MaxTorque=Vector3.new(1e6,1e6,1e6) bg2.P=1e4 bg2.D=200
-else
-    if bv then bv:Destroy() end if bg2 then bg2:Destroy() end end end)
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 6)
+CloseCorner.Parent = CloseBtn
 
-RS.RenderStepped:Connect(function()
-if fl and bv and bg2 and P.Character then
-local hrp=P.Character:FindFirstChild("HumanoidRootPart") local cam=workspace.CurrentCamera
-if hrp and cam then
-local dir=Vector3.zero
-if UIS:IsKeyDown(Enum.KeyCode.W)then dir=dir+cam.CFrame.LookVector end
-if UIS:IsKeyDown(Enum.KeyCode.S)then dir=dir-cam.CFrame.LookVector end
-if UIS:IsKeyDown(Enum.KeyCode.A)then dir=dir-cam.CFrame.RightVector*-1 end
-if UIS:IsKeyDown(Enum.KeyCode.D)then dir=dir+cam.CFrame.RightVector end
-if UIS:IsKeyDown(Enum.KeyCode.Space)then dir=dir+Vector3.new(0,1,0) end
-if UIS:IsKeyDown(Enum.KeyCode.LeftControl)then dir=dir-Vector3.new(0,1,0) end
-bv.Velocity=dir.Magnitude>0 and dir.Unit*50 or Vector3.zero
-bg2.CFrame=cam.CFrame end end end)
+local ButtonContainer = Instance.new("Frame")
+ButtonContainer.Size = UDim2.new(1, -20, 1, -50)
+ButtonContainer.Position = UDim2.new(0, 10, 0, 45)
+ButtonContainer.BackgroundTransparency = 1
+ButtonContainer.Parent = MainFrame
 
-local tg=Instance.new("TextButton",sg) tg.Size=UDim2.new(0,42,0,42) tg.Position=UDim2.new(0,10,0,10) tg.BackgroundColor3=Color3.fromRGB(40,40,60) tg.Text="MĐ" tg.TextColor3=Color3.fromRGB(255,200,50) tg.Font=Enum.Font.GothamBlack tg.TextSize=16 tg.Visible=false
-Instance.new("UICorner",tg).CornerRadius=UDim.new(0,8)
-cl.MouseButton1Click:Connect(function() mf.Visible=false tg.Visible=true end)
-tg.MouseButton1Click:Connect(function() mf.Visible=true tg.Visible=false end)
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Padding = UDim.new(0, 8)
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Parent = ButtonContainer
+
+local function CreateButton(name, text, callback)
+    local Button = Instance.new("TextButton")
+    Button.Name = name
+    Button.Size = UDim2.new(1, 0, 0, 42)
+    Button.BackgroundColor3 = Color3.fromRGB(45, 100, 200)
+    Button.Text = text
+    Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Button.Font = Enum.Font.Gotham
+    Button.TextSize = 14
+    Button.AutoButtonColor = true
+    Button.Parent = ButtonContainer
+
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 6)
+    BtnCorner.Parent = Button
+
+    Button.MouseEnter:Connect(function()
+        Button.BackgroundColor3 = Color3.fromRGB(60, 120, 230)
+    end)
+    Button.MouseLeave:Connect(function()
+        Button.BackgroundColor3 = Color3.fromRGB(45, 100, 200)
+    end)
+
+    Button.MouseButton1Click:Connect(function()
+        if callback then callback(Button) end
+    end)
+
+    return Button
+end
+
+local LocalPlayer = game:GetService("Players").LocalPlayer
+
+local speedEnabled = false
+local SpeedBtn = CreateButton("SpeedBtn", "🏃 Speed: OFF", function(btn)
+    speedEnabled = not speedEnabled
+    btn.Text = speedEnabled and "🏃 Speed: ON (50)" or "🏃 Speed: OFF"
+    btn.BackgroundColor3 = speedEnabled and Color3.fromRGB(50, 180, 90) or Color3.fromRGB(45, 100, 200)
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.WalkSpeed = speedEnabled and 50 or 16
+    end
+end)
+
+local jumpEnabled = false
+local JumpBtn = CreateButton("JumpBtn", "🦘 Jump: OFF", function(btn)
+    jumpEnabled = not jumpEnabled
+    btn.Text = jumpEnabled and "🦘 Jump: ON (150)" or "🦘 Jump: OFF"
+    btn.BackgroundColor3 = jumpEnabled and Color3.fromRGB(50, 180, 90) or Color3.fromRGB(45, 100, 200)
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.JumpPower = jumpEnabled and 150 or 50
+    end
+end)
+
+local HealBtn = CreateButton("HealBtn", "❤️ Hồi máu", function(btn)
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.Health = char.Humanoid.MaxHealth
+        btn.Text = "❤️ Đã hồi máu!"
+        task.wait(1)
+        btn.Text = "❤️ Hồi máu"
+    end
+end)
+
+local ResetBtn = CreateButton("ResetBtn", "🔄 Reset nhân vật", function()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.Health = 0
+    end
+end)
+
+local CloseMenuBtn = CreateButton("CloseMenuBtn", "🚪 Đóng menu", function()
+    MainFrame.Visible = false
+    OpenBtn.Visible = true
+end)
+
+local OpenBtn = Instance.new("TextButton")
+OpenBtn.Name = "OpenBtn"
+OpenBtn.Size = UDim2.new(0, 60, 0, 50)
+OpenBtn.Position = UDim2.new(0, 10, 0, 10)
+OpenBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+OpenBtn.Text = "☰"
+OpenBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+OpenBtn.Font = Enum.Font.GothamBold
+OpenBtn.TextSize = 24
+OpenBtn.Visible = false
+OpenBtn.Parent = ScreenGui
+
+local OpenCorner = Instance.new("UICorner")
+OpenCorner.CornerRadius = UDim.new(0, 8)
+OpenCorner.Parent = OpenBtn
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+OpenBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    OpenBtn.Visible = false
+end)
