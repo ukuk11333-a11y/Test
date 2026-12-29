@@ -1,68 +1,134 @@
 local P=game:GetService("Players").LocalPlayer
 local RS=game:GetService("RunService")
 local UIS=game:GetService("UserInputService")
+local LT=game:GetService("Lighting")
 local sg=Instance.new("ScreenGui",RS:IsStudio()and script.Parent or game:GetService("CoreGui"))
 sg.Name="Chan bố mày đi" sg.ResetOnSpawn=false
 
-local mf=Instance.new("Frame",sg) mf.Size=UDim2.new(0,220,0,250) mf.Position=UDim2.new(.5,-110,.5,-125) mf.BackgroundColor3=Color3.fromRGB(25,25,35) mf.Draggable=true
+local mf=Instance.new("Frame",sg)
+mf.Size=UDim2.new(0,230,0,290)
+mf.Position=UDim2.new(.5,-115,.5,-145)
+mf.BackgroundColor3=Color3.fromRGB(25,25,35)
+mf.Active=true
+mf.Draggable=true
 Instance.new("UICorner",mf).CornerRadius=UDim.new(0,8)
 
-local lg=Instance.new("TextLabel",mf) lg.Size=UDim2.new(0,32,0,32) lg.Position=UDim2.new(0,8,0,6) lg.BackgroundColor3=Color3.fromRGB(45,100,200) lg.Text="MĐ" lg.TextColor3=Color3.fromRGB(255,200,50) lg.Font=Enum.Font.GothamBlack lg.TextSize=16
+local lg=Instance.new("TextLabel",mf)
+lg.Size=UDim2.new(0,32,0,32) lg.Position=UDim2.new(0,8,0,6)
+lg.BackgroundColor3=Color3.fromRGB(45,100,200) lg.Text="MĐ"
+lg.TextColor3=Color3.fromRGB(255,200,50)
+lg.Font=Enum.Font.GothamBlack lg.TextSize=16
 Instance.new("UICorner",lg).CornerRadius=UDim.new(0,6)
 
-local tl=Instance.new("TextLabel",mf) tl.Size=UDim2.new(1,-90,0,32) tl.Position=UDim2.new(0,46,0,6) tl.BackgroundTransparency=1 tl.Text="Chan bố mày đi" tl.TextColor3=Color3.new(1,1,1) tl.Font=Enum.Font.GothamBold tl.TextSize=14 tl.TextXAlignment=Enum.TextXAlignment.Left
-local cl=Instance.new("TextButton",mf) cl.Size=UDim2.new(0,26,0,26) cl.Position=UDim2.new(1,-34,0,9) cl.BackgroundColor3=Color3.fromRGB(220,60,60) cl.Text="✕" cl.TextColor3=Color3.new(1,1,1) cl.Font=Enum.Font.GothamBold
+local tl=Instance.new("TextLabel",mf)
+tl.Size=UDim2.new(1,-90,0,32) tl.Position=UDim2.new(0,46,0,6)
+tl.BackgroundTransparency=1 tl.Text="Chan bố mày đi"
+tl.TextColor3=Color3.new(1,1,1) tl.Font=Enum.Font.GothamBold
+tl.TextSize=14 tl.TextXAlignment=Enum.TextXAlignment.Left
+
+local cl=Instance.new("TextButton",mf)
+cl.Size=UDim2.new(0,26,0,26) cl.Position=UDim2.new(1,-34,0,9)
+cl.BackgroundColor3=Color3.fromRGB(220,60,60) cl.Text="✕"
+cl.TextColor3=Color3.new(1,1,1) cl.Font=Enum.Font.GothamBold
 Instance.new("UICorner",cl).CornerRadius=UDim.new(0,6)
 
-local function B(y,t,f) local b=Instance.new("TextButton",mf) b.Size=UDim2.new(1,-20,0,34) b.Position=UDim2.new(0,10,0,y) b.BackgroundColor3=Color3.fromRGB(45,100,200) b.Text=t b.TextColor3=Color3.new(1,1,1) b.Font=Enum.Font.GothamBold b.TextSize=13
-Instance.new("UICorner",b).CornerRadius=UDim.new(0,6) b.MouseButton1Click:Connect(function()f(b)end) return b end
-local function ON(b,o,t1,t2) b.Text=o and t1 or t2 b.BackgroundColor3=o and Color3.fromRGB(50,180,90)or Color3.fromRGB(45,100,200) end
+local function B(y,t,f)
+    local b=Instance.new("TextButton",mf)
+    b.Size=UDim2.new(1,-20,0,32) b.Position=UDim2.new(0,10,0,y)
+    b.BackgroundColor3=Color3.fromRGB(45,100,200) b.Text=t
+    b.TextColor3=Color3.new(1,1,1) b.Font=Enum.Font.GothamBold b.TextSize=12
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,6)
+    b.MouseButton1Click:Connect(function()f(b)end)
+    return b
+end
+local function ON(b,o,t1,t2)
+    b.Text=o and t1 or t2
+    b.BackgroundColor3=o and Color3.fromRGB(50,180,90)or Color3.fromRGB(45,100,200)
+end
 
 -- ESP
 local f=Instance.new("Folder",sg) f.Name="ESP"
 local cons={}
-local function add(c) local h=c:FindFirstChild("HumanoidRootPart") local hm=c:FindFirstChild("Humanoid") if not h or not hm then return end
-local bx=Instance.new("BoxHandleAdornment",f) bx.Adornee=h bx.AlwaysOnTop=true bx.Size=Vector3.new(4,5,4) bx.Color3=Color3.fromRGB(255,60,60) bx.Transparency=.4
-local bg=Instance.new("BillboardGui",f) bg.Adornee=h bg.AlwaysOnTop=true bg.Size=UDim2.new(0,120,0,30) bg.StudsOffset=Vector3.new(0,3.2,0)
-local tx=Instance.new("TextLabel",bg) tx.Size=UDim2.new(1,0,1,0) tx.BackgroundTransparency=1 tx.Text=c.Name tx.TextColor3=Color3.new(1,1,1) tx.Font=Enum.Font.GothamBold tx.TextSize=12 tx.TextStrokeTransparency=0
-cons[#cons+1]=RS.RenderStepped:Connect(function() if P.Character and hm.Parent then tx.Text=c.Name.." | "..math.floor((h.Position-P.Character.HumanoidRootPart.Position).Magnitude).."m" end end) end
+local function add(c)
+    local h=c:FindFirstChild("HumanoidRootPart")
+    local hm=c:FindFirstChild("Humanoid")
+    if not h or not hm then return end
+    local bx=Instance.new("BoxHandleAdornment",f)
+    bx.Adornee=h bx.AlwaysOnTop=true bx.Size=Vector3.new(4,5,4)
+    bx.Color3=Color3.fromRGB(255,60,60) bx.Transparency=.4
+    local bg=Instance.new("BillboardGui",f)
+    bg.Adornee=h bg.AlwaysOnTop=true bg.Size=UDim2.new(0,120,0,30) bg.StudsOffset=Vector3.new(0,3.2,0)
+    local tx=Instance.new("TextLabel",bg)
+    tx.Size=UDim2.new(1,0,1,0) tx.BackgroundTransparency=1
+    tx.Text=c.Name tx.TextColor3=Color3.new(1,1,1)
+    tx.Font=Enum.Font.GothamBold tx.TextSize=12 tx.TextStrokeTransparency=0
+    cons[#cons+1]=RS.RenderStepped:Connect(function()
+        if P.Character and hm.Parent then
+            tx.Text=c.Name.." | "..math.floor((h.Position-P.Character.HumanoidRootPart.Position).Magnitude).."m"
+        end
+    end)
+end
 
 local es=false
-B(42,"👁 ESP Player: OFF",function(b) es=not es ON(b,es,"👁 ESP Player: ON","👁 ESP Player: OFF")
-f:ClearAllChildren() for _,x in ipairs(cons)do x:Disconnect()end cons={}
-if es then for _,p in ipairs(game:GetService("Players"):GetPlayers())do if p~=P and p.Character then add(p.Character)end end end end)
-
--- NOCLIP
-local cn=false
-B(78,"🧱 No Clip: OFF",function(b) cn=not cn ON(b,cn,"🧱 No Clip: ON","🧱 No Clip: OFF") end)
-RS.Stepped:Connect(function() if cn and P.Character then for _,v in ipairs(P.Character:GetDescendants())do if v:IsA("BasePart")then v.CanCollide=false end end end end)
-
--- SPEED
-local spd=false
-B(114,"🏃 Tốc độ: OFF",function(b) spd=not spd ON(b,spd,"🏃 Tốc độ: ON","🏃 Tốc độ: OFF")
-if P.Character and P.Character:FindFirstChild("Humanoid")then P.Character.Humanoid.WalkSpeed=spd and 80 or 16 end end)
-
--- FLY (sửa lỗi deadlock)
-local fl=false
-local flySpeed=50
-local speedList={50,100,150,200}
-local speedIdx=1
-
-local flyBtn=B(150,"✈️ Fly: OFF",function(b)
-    fl=not fl
-    ON(b,fl,"✈️ Fly: ON","✈️ Fly: OFF")
-    local c=P.Character
-    if c and c:FindFirstChild("Humanoid") then
-        c.Humanoid.PlatformStand = fl
+B(42,"👁 ESP Player: OFF",function(b)
+    es=not es ON(b,es,"👁 ESP Player: ON","👁 ESP Player: OFF")
+    f:ClearAllChildren()
+    for _,x in ipairs(cons)do x:Disconnect()end cons={}
+    if es then
+        for _,p in ipairs(game:GetService("Players"):GetPlayers())do
+            if p~=P and p.Character then add(p.Character)end
+        end
     end
 end)
 
-B(186,"⚡ Tốc độ bay: 50",function(b)
-    speedIdx=speedIdx%#speedList+1
-    flySpeed=speedList[speedIdx]
-    b.Text="⚡ Tốc độ bay: "..flySpeed
+-- NOCLIP
+local cn=false
+B(78,"🧱 No Clip: OFF",function(b)
+    cn=not cn ON(b,cn,"🧱 No Clip: ON","🧱 No Clip: OFF")
+end)
+RS.Stepped:Connect(function()
+    if cn and P.Character then
+        for _,v in ipairs(P.Character:GetDescendants())do
+            if v:IsA("BasePart")then v.CanCollide=false end
+        end
+    end
 end)
 
+-- SPEED + điều chỉnh
+local spd=false
+local runSpeed=16
+local speedList={16,32,50,80,120,200}
+local speedIdx=2
+local spdBtn=B(114,"🏃 Tốc độ chạy: OFF",function(b)
+    spd=not spd ON(b,spd,"🏃 Tốc độ chạy: ON","🏃 Tốc độ chạy: OFF")
+    if P.Character and P.Character:FindFirstChild("Humanoid")then
+        P.Character.Humanoid.WalkSpeed=spd and runSpeed or 16
+    end
+end)
+B(150,"⚡ Tốc độ chạy: 32",function(b)
+    speedIdx=speedIdx%#speedList+1
+    runSpeed=speedList[speedIdx]
+    b.Text="⚡ Tốc độ chạy: "..runSpeed
+    if spd and P.Character and P.Character:FindFirstChild("Humanoid")then
+        P.Character.Humanoid.WalkSpeed=runSpeed
+    end
+end)
+
+-- FLY
+local fl=false
+local flySpeed=50
+local flyList={50,100,150,200}
+local flyIdx=1
+local flyBtn=B(186,"✈️ Fly: OFF",function(b)
+    fl=not fl ON(b,fl,"✈️ Fly: ON","✈️ Fly: OFF")
+    local c=P.Character
+    if c and c:FindFirstChild("Humanoid")then c.Humanoid.PlatformStand=fl end
+end)
+B(222,"⚡ Tốc độ bay: 50",function(b)
+    flyIdx=flyIdx%#flyList+1
+    flySpeed=flyList[flyIdx]
+    b.Text="⚡ Tốc độ bay: "..flySpeed
+end)
 RS.RenderStepped:Connect(function(dt)
     if not fl then return end
     local c=P.Character
@@ -73,19 +139,69 @@ RS.RenderStepped:Connect(function(dt)
     hum.PlatformStand=true
     local cam=workspace.CurrentCamera
     local dir=Vector3.zero
-    if UIS:IsKeyDown(Enum.KeyCode.W) then dir+=cam.CFrame.LookVector end
-    if UIS:IsKeyDown(Enum.KeyCode.S) then dir-=cam.CFrame.LookVector end
-    if UIS:IsKeyDown(Enum.KeyCode.A) then dir-=cam.CFrame.RightVector end
-    if UIS:IsKeyDown(Enum.KeyCode.D) then dir+=cam.CFrame.RightVector end
-    if UIS:IsKeyDown(Enum.KeyCode.Space) then dir+=Vector3.new(0,1,0) end
-    if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then dir-=Vector3.new(0,1,0) end
+    if UIS:IsKeyDown(Enum.KeyCode.W)then dir+=cam.CFrame.LookVector end
+    if UIS:IsKeyDown(Enum.KeyCode.S)then dir-=cam.CFrame.LookVector end
+    if UIS:IsKeyDown(Enum.KeyCode.A)then dir-=cam.CFrame.RightVector end
+    if UIS:IsKeyDown(Enum.KeyCode.D)then dir+=cam.CFrame.RightVector end
+    if UIS:IsKeyDown(Enum.KeyCode.Space)then dir+=Vector3.new(0,1,0) end
+    if UIS:IsKeyDown(Enum.KeyCode.LeftControl)then dir-=Vector3.new(0,1,0) end
     if dir.Magnitude>0 then
         hrp.CFrame=hrp.CFrame+dir.Unit*flySpeed*dt
     end
 end)
 
+-- GIẢM LAG
+local lgOn=false
+local lagBtn=B(258,"🚀 Giảm Lag: OFF",function(b)
+    lgOn=not lgOn ON(b,lgOn,"🚀 Giảm Lag: ON","🚀 Giảm Lag: OFF")
+    if lgOn then
+        LT.GlobalShadows=false
+        LT.FogEnd=1000000
+        LT.EnvironmentDiffuseScale=0
+        LT.EnvironmentSpecularScale=0
+        for _,v in ipairs(workspace:GetDescendants())do
+            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then
+                v.Enabled=false
+            end
+        end
+    else
+        LT.GlobalShadows=true
+        LT.FogEnd=100000
+        LT.EnvironmentDiffuseScale=1
+        LT.EnvironmentSpecularScale=1
+        for _,v in ipairs(workspace:GetDescendants())do
+            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then
+                v.Enabled=true
+            end
+        end
+    end
+end)
+
+-- DỊCH CHUYỂN ĐẾN PLAYER
+B(294,"📍 Dịch đến Player",function(b)
+    local found=false
+    for _,p in ipairs(game:GetService("Players"):GetPlayers())do
+        if p~=P and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then
+            local root=P.Character and P.Character:FindFirstChild("HumanoidRootPart")
+            if root then
+                root.CFrame=p.Character.HumanoidRootPart.CFrame+Vector3.new(0,3,0)
+                b.Text="📍 Đã tới: "..p.Name
+                found=true
+                break
+            end
+        end
+    end
+    if not found then b.Text="📍 Không tìm thấy" end
+    task.wait(1.5)
+    b.Text="📍 Dịch đến Player"
+end)
+
 -- Mở/đóng menu
-local tg=Instance.new("TextButton",sg) tg.Size=UDim2.new(0,42,0,42) tg.Position=UDim2.new(0,10,0,10) tg.BackgroundColor3=Color3.fromRGB(40,40,60) tg.Text="MĐ" tg.TextColor3=Color3.fromRGB(255,200,50) tg.Font=Enum.Font.GothamBlack tg.TextSize=16 tg.Visible=false
+local tg=Instance.new("TextButton",sg)
+tg.Size=UDim2.new(0,42,0,42) tg.Position=UDim2.new(0,10,0,10)
+tg.BackgroundColor3=Color3.fromRGB(40,40,60) tg.Text="MĐ"
+tg.TextColor3=Color3.fromRGB(255,200,50) tg.Font=Enum.Font.GothamBlack
+tg.TextSize=16 tg.Visible=false
 Instance.new("UICorner",tg).CornerRadius=UDim.new(0,8)
 cl.MouseButton1Click:Connect(function() mf.Visible=false tg.Visible=true end)
 tg.MouseButton1Click:Connect(function() mf.Visible=true tg.Visible=false end)
