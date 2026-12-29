@@ -2,19 +2,17 @@ local P=game:GetService("Players").LocalPlayer
 local RS=game:GetService("RunService")
 local UIS=game:GetService("UserInputService")
 local LT=game:GetService("Lighting")
-
 local sg=Instance.new("ScreenGui",RS:IsStudio()and script.Parent or game:GetService("CoreGui"))
 sg.Name="Chan bố mày đi" sg.ResetOnSpawn=false
 
 -- ===== KHUNG CHÍNH =====
 local mf=Instance.new("Frame",sg)
-mf.Size=UDim2.new(0,240,0,310)
-mf.Position=UDim2.new(.5,-120,.5,-155)
+mf.Size=UDim2.new(0,250,0,320)
+mf.Position=UDim2.new(.5,-125,.5,-160)
 mf.BackgroundColor3=Color3.fromRGB(25,25,35)
 mf.Active=true mf.Draggable=true
 Instance.new("UICorner",mf).CornerRadius=UDim.new(0,8)
 
--- Logo MĐ
 local lg=Instance.new("TextLabel",mf)
 lg.Size=UDim2.new(0,32,0,32) lg.Position=UDim2.new(0,8,0,6)
 lg.BackgroundColor3=Color3.fromRGB(45,100,200) lg.Text="MĐ"
@@ -33,20 +31,17 @@ cl.BackgroundColor3=Color3.fromRGB(220,60,60) cl.Text="✕"
 cl.TextColor3=Color3.new(1,1,1) cl.Font=Enum.Font.GothamBold
 Instance.new("UICorner",cl).CornerRadius=UDim.new(0,6)
 
--- Thanh Tab
 local tabBar=Instance.new("Frame",mf)
 tabBar.Size=UDim2.new(1,-20,0,30) tabBar.Position=UDim2.new(0,10,0,42)
 tabBar.BackgroundColor3=Color3.fromRGB(40,40,60)
 Instance.new("UICorner",tabBar).CornerRadius=UDim.new(0,6)
 
--- Vùng nội dung
 local content=Instance.new("Frame",mf)
 content.Size=UDim2.new(1,-20,1,-80) content.Position=UDim2.new(0,10,0,78)
 content.BackgroundTransparency=1
 Instance.new("UIListLayout",content).Padding=UDim.new(0,6)
 
--- Hàm tạo nút
-local function B(parent,y,t,f)
+local function B(parent,t,f)
     local b=Instance.new("TextButton",parent)
     b.Size=UDim2.new(1,0,0,32) b.Text=t
     b.BackgroundColor3=Color3.fromRGB(45,100,200)
@@ -60,14 +55,10 @@ local function ON(b,o,t1,t2)
     b.BackgroundColor3=o and Color3.fromRGB(50,180,90)or Color3.fromRGB(45,100,200)
 end
 
--- ===== CHIA TAB =====
-local tabs={}
-local tabNames={"Player","Di Chuyển","Khác"}
-local pages={}
-local current=1
-
+-- ===== TABS =====
+local tabs,pages={},{}
+local tabNames={"Player","Di Chuyển","Biến Hình","Khác"}
 local function switchTab(i)
-    current=i
     for j,p in ipairs(pages)do p.Visible=(j==i) end
     for j,t in ipairs(tabs)do
         t.BackgroundColor3=(j==i)and Color3.fromRGB(70,140,220)or Color3.fromRGB(45,100,200)
@@ -78,11 +69,10 @@ for i,name in ipairs(tabNames)do
     local tb=Instance.new("TextButton",tabBar)
     tb.Size=UDim2.new(1/#tabNames,-2,1,-4) tb.Position=UDim2.new((i-1)/#tabNames,2,0,2)
     tb.BackgroundColor3=Color3.fromRGB(45,100,200) tb.Text=name
-    tb.TextColor3=Color3.new(1,1,1) tb.Font=Enum.Font.GothamBold tb.TextSize=12
+    tb.TextColor3=Color3.new(1,1,1) tb.Font=Enum.Font.GothamBold tb.TextSize=11
     Instance.new("UICorner",tb).CornerRadius=UDim.new(0,5)
     tb.MouseButton1Click:Connect(function() switchTab(i) end)
     tabs[i]=tb
-
     local page=Instance.new("Frame",content)
     page.Size=UDim2.new(1,0,1,0) page.BackgroundTransparency=1
     page.Visible=(i==1)
@@ -91,7 +81,6 @@ for i,name in ipairs(tabNames)do
 end
 
 -- ===== TAB 1: PLAYER =====
--- ESP
 local f=Instance.new("Folder",sg) f.Name="ESP"
 local cons={}
 local function add(c)
@@ -115,7 +104,7 @@ local function add(c)
 end
 
 local es=false
-B(pages[1],0,"👁 ESP Player: OFF",function(b)
+B(pages[1],"👁 ESP Player: OFF",function(b)
     es=not es ON(b,es,"👁 ESP Player: ON","👁 ESP Player: OFF")
     f:ClearAllChildren()
     for _,x in ipairs(cons)do x:Disconnect()end cons={}
@@ -126,9 +115,8 @@ B(pages[1],0,"👁 ESP Player: OFF",function(b)
     end
 end)
 
--- No Clip
 local cn=false
-B(pages[1],0,"🧱 No Clip: OFF",function(b)
+B(pages[1],"🧱 No Clip: OFF",function(b)
     cn=not cn ON(b,cn,"🧱 No Clip: ON","🧱 No Clip: OFF")
 end)
 RS.Stepped:Connect(function()
@@ -142,16 +130,15 @@ end)
 -- ===== TAB 2: DI CHUYỂN =====
 local spd=false
 local runSpeed=32
-local speedList={16,32,50,80,120,200}
-local speedIdx=2
-
-B(pages[2],0,"🏃 Tốc độ chạy: OFF",function(b)
+local speedList={32,100,300,600,1000}
+local speedIdx=1
+B(pages[2],"🏃 Tốc độ chạy: OFF",function(b)
     spd=not spd ON(b,spd,"🏃 Tốc độ chạy: ON","🏃 Tốc độ chạy: OFF")
     if P.Character and P.Character:FindFirstChild("Humanoid")then
         P.Character.Humanoid.WalkSpeed=spd and runSpeed or 16
     end
 end)
-B(pages[2],0,"⚡ Tốc độ chạy: 32",function(b)
+B(pages[2],"⚡ Tốc độ chạy: 32",function(b)
     speedIdx=speedIdx%#speedList+1
     runSpeed=speedList[speedIdx]
     b.Text="⚡ Tốc độ chạy: "..runSpeed
@@ -160,91 +147,241 @@ B(pages[2],0,"⚡ Tốc độ chạy: 32",function(b)
     end
 end)
 
--- Fly
-local fl=false
-local flySpeed=50
-local flyList={50,100,150,200}
-local flyIdx=1
-
-B(pages[2],0,"✈️ Fly: OFF",function(b)
-    fl=not fl ON(b,fl,"✈️ Fly: ON","✈️ Fly: OFF")
-    local c=P.Character
-    if c and c:FindFirstChild("Humanoid")then c.Humanoid.PlatformStand=fl end
-end)
-B(pages[2],0,"⚡ Tốc độ bay: 50",function(b)
-    flyIdx=flyIdx%#flyList+1
-    flySpeed=flyList[flyIdx]
-    b.Text="⚡ Tốc độ bay: "..flySpeed
-end)
-
-RS.RenderStepped:Connect(function(dt)
-    if not fl then return end
-    local c=P.Character
-    if not c then return end
-    local hrp=c:FindFirstChild("HumanoidRootPart")
-    local hum=c:FindFirstChild("Humanoid")
-    if not hrp or not hum then return end
-    hum.PlatformStand=true
-    local cam=workspace.CurrentCamera
-    local dir=Vector3.zero
-    if UIS:IsKeyDown(Enum.KeyCode.W)then dir+=cam.CFrame.LookVector end
-    if UIS:IsKeyDown(Enum.KeyCode.S)then dir-=cam.CFrame.LookVector end
-    if UIS:IsKeyDown(Enum.KeyCode.A)then dir-=cam.CFrame.RightVector end
-    if UIS:IsKeyDown(Enum.KeyCode.D)then dir+=cam.CFrame.RightVector end
-    if UIS:IsKeyDown(Enum.KeyCode.Space)then dir+=Vector3.new(0,1,0) end
-    if UIS:IsKeyDown(Enum.KeyCode.LeftControl)then dir-=Vector3.new(0,1,0) end
-    if dir.Magnitude>0 then
-        hrp.CFrame=hrp.CFrame+dir.Unit*flySpeed*dt
-    end
-end)
-
--- Dịch chuyển đến Player
-B(pages[2],0,"📍 Dịch đến Player",function(b)
-    local found=false
+-- Dịch chuyển đến Player (chọn người)
+local selectedPlayer=nil
+local tpBtn=B(pages[2],"📍 Dịch đến: (chưa chọn)",function()
+    local players={}
     for _,p in ipairs(game:GetService("Players"):GetPlayers())do
         if p~=P and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then
+            table.insert(players,p)
+        end
+    end
+    if #players==0 then return end
+    for _,p in ipairs(players)do
+        if p==selectedPlayer then
             local root=P.Character and P.Character:FindFirstChild("HumanoidRootPart")
             if root then
                 root.CFrame=p.Character.HumanoidRootPart.CFrame+Vector3.new(0,3,0)
-                b.Text="📍 Đã tới: "..p.Name
-                found=true
-                break
+                tpBtn.Text="📍 Đã tới: "..p.Name
+                task.wait(1.5)
+                tpBtn.Text="📍 Dịch đến: "..p.Name
             end
+            return
         end
     end
-    if not found then b.Text="📍 Không tìm thấy" end
-    task.wait(1.5)
-    b.Text="📍 Dịch đến Player"
 end)
 
--- ===== TAB 3: KHÁC =====
+-- Nút chọn người chơi
+local selector=Instance.new("TextButton",pages[2])
+selector.Size=UDim2.new(1,0,0,32) selector.Text="👤 Chọn Player: (mặc định người đầu)"
+selector.BackgroundColor3=Color3.fromRGB(70,120,180)
+selector.TextColor3=Color3.new(1,1,1) selector.Font=Enum.Font.GothamBold selector.TextSize=12
+Instance.new("UICorner",selector).CornerRadius=UDim.new(0,6)
+
+local selectMenu=Instance.new("Frame",sg)
+selectMenu.Size=UDim2.new(0,200,0,200)
+selectMenu.Position=UDim2.new(.5,-100,.5,-100)
+selectMenu.BackgroundColor3=Color3.fromRGB(35,35,50)
+selectMenu.Visible=false
+Instance.new("UICorner",selectMenu).CornerRadius=UDim.new(0,8)
+local selectList=Instance.new("ScrollingFrame",selectMenu)
+selectList.Size=UDim2.new(1,-10,1,-50) selectList.Position=UDim2.new(0,5,0,45)
+selectList.BackgroundTransparency=1 selectList.ScrollBarThickness=4
+selectList.CanvasSize=UDim2.new(0,0,0,0) selectList.AutomaticCanvasSize=Enum.AutomaticSize.Y
+Instance.new("UIListLayout",selectList).Padding=UDim.new(0,4)
+
+local selTitle=Instance.new("TextLabel",selectMenu)
+selTitle.Size=UDim2.new(1,0,0,35) selTitle.Position=UDim2.new(0,0,0,5)
+selTitle.BackgroundTransparency=1 selTitle.Text="Chọn người chơi"
+selTitle.TextColor3=Color3.new(1,1,1) selTitle.Font=Enum.Font.GothamBold selTitle.TextSize=14
+
+local function refreshPlayers()
+    for _,c in ipairs(selectList:GetChildren())do
+        if c:IsA("TextButton")then c:Destroy()end
+    end
+    for _,p in ipairs(game:GetService("Players"):GetPlayers())do
+        if p~=P and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then
+            local b=Instance.new("TextButton",selectList)
+            b.Size=UDim2.new(1,0,0,30) b.Text=p.Name
+            b.BackgroundColor3=Color3.fromRGB(45,100,200)
+            b.TextColor3=Color3.new(1,1,1) b.Font=Enum.Font.Gotham b.TextSize=12
+            Instance.new("UICorner",b).CornerRadius=UDim.new(0,5)
+            b.MouseButton1Click:Connect(function()
+                selectedPlayer=p
+                selector.Text="👤 Chọn Player: "..p.Name
+                tpBtn.Text="📍 Dịch đến: "..p.Name
+                selectMenu.Visible=false
+            end)
+        end
+    end
+end
+
+selector.MouseButton1Click:Connect(function()
+    refreshPlayers()
+    selectMenu.Visible=not selectMenu.Visible
+end)
+
+-- ===== TAB 3: BIẾN HÌNH XE / ROBOT =====
+local vehicleOn=false
+local robotOn=false
+local vehicleConn=nil
+local vehicleModel=nil
+local robotModel=nil
+
+local function destroyVehicle()
+    if vehicleModel then vehicleModel:Destroy() vehicleModel=nil end
+    if robotModel then robotModel:Destroy() robotModel=nil end
+    if vehicleConn then vehicleConn:Disconnect() vehicleConn=nil end
+end
+
+local function makeCar(parent,cf)
+    local model=Instance.new("Model",parent)
+    model.Name="Vehicle"
+    local body=Instance.new("Part",model)
+    body.Name="Body" body.Size=Vector3.new(5,1.5,8)
+    body.CFrame=cf body.Color=Color3.fromRGB(220,30,30)
+    body.Material=Enum.Material.Metal body.Anchored=false
+    local roof=Instance.new("Part",model)
+    roof.Name="Roof" roof.Size=Vector3.new(3.5,1.5,3.5)
+    roof.CFrame=cf*CFrame.new(0,1.5,0)
+    roof.Color=Color3.fromRGB(30,30,30) roof.Material=Enum.Material.Metal
+    local weld=Instance.new("WeldConstraint",roof)
+    weld.Part0=body weld.Part1=roof
+    return model,body
+end
+
+local function makeRobot(parent,cf)
+    local model=Instance.new("Model",parent)
+    model.Name="Robot"
+    local head=Instance.new("Part",model) head.Size=Vector3.new(2,2,2)
+    head.CFrame=cf*CFrame.new(0,4,0) head.Color=Color3.fromRGB(200,200,200) head.Material=Enum.Material.Metal
+    local torso=Instance.new("Part",model) torso.Size=Vector3.new(4,4,2)
+    torso.CFrame=cf*CFrame.new(0,1,0) torso.Color=Color3.fromRGB(220,30,30) torso.Material=Enum.Material.Metal
+    local armL=Instance.new("Part",model) armL.Size=Vector3.new(1.5,4,1.5)
+    armL.CFrame=cf*CFrame.new(-2.75,1,0) armL.Color=Color3.fromRGB(30,30,30) armL.Material=Enum.Material.Metal
+    local armR=Instance.new("Part",model) armR.Size=Vector3.new(1.5,4,1.5)
+    armR.CFrame=cf*CFrame.new(2.75,1,0) armR.Color=Color3.fromRGB(30,30,30) armR.Material=Enum.Material.Metal
+    local legL=Instance.new("Part",model) legL.Size=Vector3.new(1.5,4,1.5)
+    legL.CFrame=cf*CFrame.new(-1,-2.5,0) legL.Color=Color3.fromRGB(30,30,30) legL.Material=Enum.Material.Metal
+    local legR=Instance.new("Part",model) legR.Size=Vector3.new(1.5,4,1.5)
+    legR.CFrame=cf*CFrame.new(1,-2.5,0) legR.Color=Color3.fromRGB(30,30,30) legR.Material=Enum.Material.Metal
+    for _,v in ipairs({head,torso,armL,armR,legL,legR})do
+        local w=Instance.new("WeldConstraint",v)
+        w.Part0=torso w.Part1=v
+    end
+    return model,torso
+end
+
+B(pages[3],"🚗 Biến hình thành XE: OFF",function(b)
+    vehicleOn=not vehicleOn ON(b,vehicleOn,"🚗 Biến hình thành XE: ON","🚗 Biến hình thành XE: OFF")
+    local c=P.Character
+    if not c then return end
+    local hrp=c:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+    if vehicleOn then
+        destroyVehicle()
+        -- ẩn nhân vật
+        for _,v in ipairs(c:GetDescendants())do
+            if v:IsA("BasePart")then v.Transparency=1 end
+            if v:IsA("Decal")then v.Transparency=1 end
+        end
+        local model,body=makeCar(workspace,hrp.CFrame)
+        vehicleModel=model
+        local att=Instance.new("Attachment",body)
+        local vel=Instance.new("LinearVelocity",body)
+        vel.Attachment0=att vel.MaxForce=1e6 vel.Velocity=Vector3.zero
+        vehicleConn=RS.RenderStepped:Connect(function(dt)
+            if not body or not body.Parent then destroyVehicle() return end
+            local cam=workspace.CurrentCamera
+            local dir=Vector3.zero
+            if UIS:IsKeyDown(Enum.KeyCode.W)then dir+=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.S)then dir-=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.A)then dir-=cam.CFrame.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.D)then dir+=cam.CFrame.RightVector end
+            if dir.Magnitude>0 then
+                vel.Velocity=dir.Unit*runSpeed
+            else
+                vel.Velocity=Vector3.zero
+            end
+            body.CFrame=CFrame.new(body.Position,body.Position+cam.CFrame.LookVector)
+            if c:FindFirstChild("HumanoidRootPart")then
+                c.HumanoidRootPart.CFrame=body.CFrame
+            end
+        end)
+    else
+        destroyVehicle()
+        for _,v in ipairs(c:GetDescendants())do
+            if v:IsA("BasePart")then v.Transparency=0 end
+            if v:IsA("Decal")then v.Transparency=0 end
+        end
+    end
+end)
+
+B(pages[3],"🤖 Biến hình thành ROBOT: OFF",function(b)
+    robotOn=not robotOn ON(b,robotOn,"🤖 Biến hình thành ROBOT: ON","🤖 Biến hình thành ROBOT: OFF")
+    local c=P.Character
+    if not c then return end
+    local hrp=c:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+    if robotOn then
+        destroyVehicle()
+        for _,v in ipairs(c:GetDescendants())do
+            if v:IsA("BasePart")then v.Transparency=1 end
+            if v:IsA("Decal")then v.Transparency=1 end
+        end
+        local model,torso=makeRobot(workspace,hrp.CFrame)
+        robotModel=model
+        local att=Instance.new("Attachment",torso)
+        local vel=Instance.new("LinearVelocity",torso)
+        vel.Attachment0=att vel.MaxForce=1e6 vel.Velocity=Vector3.zero
+        local origWalk=16
+        vehicleConn=RS.RenderStepped:Connect(function(dt)
+            if not torso or not torso.Parent then destroyVehicle() return end
+            local cam=workspace.CurrentCamera
+            local dir=Vector3.zero
+            if UIS:IsKeyDown(Enum.KeyCode.W)then dir+=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.S)then dir-=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.A)then dir-=cam.CFrame.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.D)then dir+=cam.CFrame.RightVector end
+            if dir.Magnitude>0 then
+                vel.Velocity=dir.Unit*runSpeed
+            else
+                vel.Velocity=Vector3.zero
+            end
+            torso.CFrame=CFrame.new(torso.Position,torso.Position+cam.CFrame.LookVector)
+            if c:FindFirstChild("HumanoidRootPart")then
+                c.HumanoidRootPart.CFrame=torso.CFrame+Vector3.new(0,3,0)
+            end
+        end)
+    else
+        destroyVehicle()
+        for _,v in ipairs(c:GetDescendants())do
+            if v:IsA("BasePart")then v.Transparency=0 end
+            if v:IsA("Decal")then v.Transparency=0 end
+        end
+    end
+end)
+
+-- ===== TAB 4: KHÁC =====
 local lgOn=false
-B(pages[3],0,"🚀 Giảm Lag: OFF",function(b)
+B(pages[4],"🚀 Giảm Lag: OFF",function(b)
     lgOn=not lgOn ON(b,lgOn,"🚀 Giảm Lag: ON","🚀 Giảm Lag: OFF")
     if lgOn then
-        LT.GlobalShadows=false
-        LT.FogEnd=1000000
-        LT.EnvironmentDiffuseScale=0
-        LT.EnvironmentSpecularScale=0
+        LT.GlobalShadows=false LT.FogEnd=1000000
+        LT.EnvironmentDiffuseScale=0 LT.EnvironmentSpecularScale=0
         for _,v in ipairs(workspace:GetDescendants())do
-            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then
-                v.Enabled=false
-            end
+            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then v.Enabled=false end
         end
     else
-        LT.GlobalShadows=true
-        LT.FogEnd=100000
-        LT.EnvironmentDiffuseScale=1
-        LT.EnvironmentSpecularScale=1
+        LT.GlobalShadows=true LT.FogEnd=100000
+        LT.EnvironmentDiffuseScale=1 LT.EnvironmentSpecularScale=1
         for _,v in ipairs(workspace:GetDescendants())do
-            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then
-                v.Enabled=true
-            end
+            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then v.Enabled=true end
         end
     end
 end)
 
--- ===== NÚT GỌI LẠI MENU =====
+-- ===== GỌI LẠI MENU =====
 local tg=Instance.new("TextButton",sg)
 tg.Size=UDim2.new(0,44,0,44) tg.Position=UDim2.new(0,10,0,10)
 tg.BackgroundColor3=Color3.fromRGB(40,40,60) tg.Text="MĐ"
@@ -252,14 +389,7 @@ tg.TextColor3=Color3.fromRGB(255,200,50) tg.Font=Enum.Font.GothamBlack
 tg.TextSize=16 tg.Visible=false
 Instance.new("UICorner",tg).CornerRadius=UDim.new(0,8)
 
-cl.MouseButton1Click:Connect(function()
-    mf.Visible=false
-    tg.Visible=true
-end)
-
-tg.MouseButton1Click:Connect(function()
-    mf.Visible=true
-    tg.Visible=false
-end)
+cl.MouseButton1Click:Connect(function() mf.Visible=false tg.Visible=true end)
+tg.MouseButton1Click:Connect(function() mf.Visible=true tg.Visible=false end)
 
 switchTab(1)
