@@ -5,10 +5,9 @@ local LT=game:GetService("Lighting")
 local sg=Instance.new("ScreenGui",RS:IsStudio()and script.Parent or game:GetService("CoreGui"))
 sg.Name="Chan bố mày đi" sg.ResetOnSpawn=false
 
--- ===== KHUNG CHÍNH =====
 local mf=Instance.new("Frame",sg)
-mf.Size=UDim2.new(0,250,0,320)
-mf.Position=UDim2.new(.5,-125,.5,-160)
+mf.Size=UDim2.new(0,250,0,340)
+mf.Position=UDim2.new(.5,-125,.5,-170)
 mf.BackgroundColor3=Color3.fromRGB(25,25,35)
 mf.Active=true mf.Draggable=true
 Instance.new("UICorner",mf).CornerRadius=UDim.new(0,8)
@@ -55,7 +54,6 @@ local function ON(b,o,t1,t2)
     b.BackgroundColor3=o and Color3.fromRGB(50,180,90)or Color3.fromRGB(45,100,200)
 end
 
--- ===== TABS =====
 local tabs,pages={},{}
 local tabNames={"Player","Di Chuyển","Biến Hình","Khác"}
 local function switchTab(i)
@@ -147,33 +145,29 @@ B(pages[2],"⚡ Tốc độ chạy: 32",function(b)
     end
 end)
 
--- Dịch chuyển đến Player (chọn người)
 local selectedPlayer=nil
 local tpBtn=B(pages[2],"📍 Dịch đến: (chưa chọn)",function()
-    local players={}
-    for _,p in ipairs(game:GetService("Players"):GetPlayers())do
-        if p~=P and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then
-            table.insert(players,p)
+    if not selectedPlayer then
+        for _,p in ipairs(game:GetService("Players"):GetPlayers())do
+            if p~=P and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then
+                selectedPlayer=p break
+            end
         end
     end
-    if #players==0 then return end
-    for _,p in ipairs(players)do
-        if p==selectedPlayer then
-            local root=P.Character and P.Character:FindFirstChild("HumanoidRootPart")
-            if root then
-                root.CFrame=p.Character.HumanoidRootPart.CFrame+Vector3.new(0,3,0)
-                tpBtn.Text="📍 Đã tới: "..p.Name
-                task.wait(1.5)
-                tpBtn.Text="📍 Dịch đến: "..p.Name
-            end
-            return
+    if selectedPlayer and selectedPlayer.Character and P.Character then
+        local root=P.Character:FindFirstChild("HumanoidRootPart")
+        local t=selectedPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root and t then
+            root.CFrame=t.CFrame+Vector3.new(0,3,0)
+            tpBtn.Text="📍 Đã tới: "..selectedPlayer.Name
+            task.wait(1.5)
+            tpBtn.Text="📍 Dịch đến: "..selectedPlayer.Name
         end
     end
 end)
 
--- Nút chọn người chơi
 local selector=Instance.new("TextButton",pages[2])
-selector.Size=UDim2.new(1,0,0,32) selector.Text="👤 Chọn Player: (mặc định người đầu)"
+selector.Size=UDim2.new(1,0,0,32) selector.Text="👤 Chọn Player"
 selector.BackgroundColor3=Color3.fromRGB(70,120,180)
 selector.TextColor3=Color3.new(1,1,1) selector.Font=Enum.Font.GothamBold selector.TextSize=12
 Instance.new("UICorner",selector).CornerRadius=UDim.new(0,6)
@@ -189,7 +183,6 @@ selectList.Size=UDim2.new(1,-10,1,-50) selectList.Position=UDim2.new(0,5,0,45)
 selectList.BackgroundTransparency=1 selectList.ScrollBarThickness=4
 selectList.CanvasSize=UDim2.new(0,0,0,0) selectList.AutomaticCanvasSize=Enum.AutomaticSize.Y
 Instance.new("UIListLayout",selectList).Padding=UDim.new(0,4)
-
 local selTitle=Instance.new("TextLabel",selectMenu)
 selTitle.Size=UDim2.new(1,0,0,35) selTitle.Position=UDim2.new(0,0,0,5)
 selTitle.BackgroundTransparency=1 selTitle.Text="Chọn người chơi"
@@ -208,52 +201,274 @@ local function refreshPlayers()
             Instance.new("UICorner",b).CornerRadius=UDim.new(0,5)
             b.MouseButton1Click:Connect(function()
                 selectedPlayer=p
-                selector.Text="👤 Chọn Player: "..p.Name
+                selector.Text="👤 "..p.Name
                 tpBtn.Text="📍 Dịch đến: "..p.Name
                 selectMenu.Visible=false
             end)
         end
     end
 end
-
 selector.MouseButton1Click:Connect(function()
     refreshPlayers()
     selectMenu.Visible=not selectMenu.Visible
 end)
 
--- ===== TAB 3: BIẾN HÌNH XE / ROBOT =====
-local vehicleOn=false
-local robotOn=false
+-- ===== TAB 3: BIẾN HÌNH =====
+local vehicleOn,robotOn,dragonOn=false,false,false
 local vehicleConn=nil
-local vehicleModel=nil
-local robotModel=nil
+local model=nil
 
-local function destroyVehicle()
-    if vehicleModel then vehicleModel:Destroy() vehicleModel=nil end
-    if robotModel then robotModel:Destroy() robotModel=nil end
+local function destroyModels()
+    if model then model:Destroy() model=nil end
     if vehicleConn then vehicleConn:Disconnect() vehicleConn=nil end
 end
 
-local function makeCar(parent,cf)
-    local model=Instance.new("Model",parent)
-    model.Name="Vehicle"
-    local body=Instance.new("Part",model)
-    body.Name="Body" body.Size=Vector3.new(5,1.5,8)
-    body.CFrame=cf body.Color=Color3.fromRGB(220,30,30)
-    body.Material=Enum.Material.Metal body.Anchored=false
-    local roof=Instance.new("Part",model)
-    roof.Name="Roof" roof.Size=Vector3.new(3.5,1.5,3.5)
-    roof.CFrame=cf*CFrame.new(0,1.5,0)
-    roof.Color=Color3.fromRGB(30,30,30) roof.Material=Enum.Material.Metal
-    local weld=Instance.new("WeldConstraint",roof)
-    weld.Part0=body weld.Part1=roof
-    return model,body
+local function hideCharacter(c)
+    for _,v in ipairs(c:GetDescendants())do
+        if v:IsA("BasePart")then v.Transparency=1; v.CanCollide=false end
+        if v:IsA("Decal")then v.Transparency=1 end
+    end
+end
+local function showCharacter(c)
+    for _,v in ipairs(c:GetDescendants())do
+        if v:IsA("BasePart")then v.Transparency=0 end
+        if v:IsA("Decal")then v.Transparency=0 end
+    end
 end
 
-local function makeRobot(parent,cf)
-    local model=Instance.new("Model",parent)
-    model.Name="Robot"
-    local head=Instance.new("Part",model) head.Size=Vector3.new(2,2,2)
+local function makeCar(cf)
+    local m=Instance.new("Model") m.Name="Xe"
+    local body=Instance.new("Part",m)
+    body.Size=Vector3.new(5,1.5,8) body.CFrame=cf
+    body.Color=Color3.fromRGB(220,30,30) body.Material=Enum.Material.Metal
+    local roof=Instance.new("Part",m)
+    roof.Size=Vector3.new(3.5,1.5,3.5) roof.CFrame=cf*CFrame.new(0,1.5,0)
+    roof.Color=Color3.fromRGB(30,30,30) roof.Material=Enum.Material.Metal
+    Instance.new("WeldConstraint",roof).Part0=body
+    Instance.new("WeldConstraint",roof).Part1=roof
+    local w=Instance.new("WeldConstraint",roof) w.Part0=body w.Part1=roof
+    return m,body
+end
+
+local function makeRobot(cf)
+    local m=Instance.new("Model") m.Name="Robot"
+    local torso=Instance.new("Part",m)
+    torso.Size=Vector3.new(4,4,2) torso.CFrame=cf*CFrame.new(0,1,0)
+    torso.Color=Color3.fromRGB(220,30,30) torso.Material=Enum.Material.Metal
+    local head=Instance.new("Part",m)
+    head.Size=Vector3.new(2,2,2) head.CFrame=cf*CFrame.new(0,4,0)
+    head.Color=Color3.fromRGB(200,200,200) head.Material=Enum.Material.Metal
+    local armL=Instance.new("Part",m)
+    armL.Size=Vector3.new(1.5,4,1.5) armL.CFrame=cf*CFrame.new(-2.75,1,0)
+    armL.Color=Color3.fromRGB(30,30,30) armL.Material=Enum.Material.Metal
+    local armR=Instance.new("Part",m)
+    armR.Size=Vector3.new(1.5,4,1.5) armR.CFrame=cf*CFrame.new(2.75,1,0)
+    armR.Color=Color3.fromRGB(30,30,30) armR.Material=Enum.Material.Metal
+    local legL=Instance.new("Part",m)
+    legL.Size=Vector3.new(1.5,4,1.5) legL.CFrame=cf*CFrame.new(-1,-2.5,0)
+    legL.Color=Color3.fromRGB(30,30,30) legL.Material=Enum.Material.Metal
+    local legR=Instance.new("Part",m)
+    legR.Size=Vector3.new(1.5,4,1.5) legR.CFrame=cf*CFrame.new(1,-2.5,0)
+    legR.Color=Color3.fromRGB(30,30,30) legR.Material=Enum.Material.Metal
+    for _,v in ipairs({head,armL,armR,legL,legR})do
+        local w=Instance.new("WeldConstraint",v) w.Part0=torso w.Part1=v
+    end
+    return m,torso
+end
+
+-- RỒNG
+local function makeDragon(cf)
+    local m=Instance.new("Model") m.Name="Rồng"
+    -- thân
+    local body=Instance.new("Part",m)
+    body.Size=Vector3.new(8,3,3) body.CFrame=cf
+    body.Color=Color3.fromRGB(180,30,30) body.Material=Enum.Material.Neon
+    body.Shape=Enum.PartType.Ball
+    body.Size=Vector3.new(3,3,8)
+    -- đầu
+    local head=Instance.new("Part",m)
+    head.Size=Vector3.new(3,3,3) head.CFrame=cf*CFrame.new(0,1.2,4)
+    head.Color=Color3.fromRGB(200,40,40) head.Material=Enum.Material.Neon
+    head.Shape=Enum.PartType.Ball
+    local snout=Instance.new("Part",m)
+    snout.Size=Vector3.new(2,1.5,2) snout.CFrame=cf*CFrame.new(0,1.2,5.5)
+    snout.Color=Color3.fromRGB(220,60,60) snout.Material=Enum.Material.Neon
+    -- cánh
+    for s=-1,1,2 do
+        local wing=Instance.new("Part",m)
+        wing.Size=Vector3.new(6,0.5,3) wing.CFrame=cf*CFrame.new(s*4,2,0)
+        wing.Color=Color3.fromRGB(150,20,20) wing.Material=Enum.Material.Neon
+        local w=Instance.new("WeldConstraint",wing) w.Part0=body w.Part1=wing
+    end
+    -- đuôi
+    for i=1,3 do
+        local tail=Instance.new("Part",m)
+        tail.Size=Vector3.new(2-i*0.3,2-i*0.3,2) tail.CFrame=cf*CFrame.new(0,0.5,-4-i*1.5)
+        tail.Color=Color3.fromRGB(120,20,20) tail.Material=Enum.Material.Neon
+        local w=Instance.new("WeldConstraint",tail) w.Part0=body w.Part1=tail
+    end
+    -- sừng
+    for s=-1,1,2 do
+        local horn=Instance.new("Part",m)
+        horn.Size=Vector3.new(0.5,2,0.5) horn.CFrame=cf*CFrame.new(s*1,2.5,3.5)
+        horn.Color=Color3.fromRGB(255,200,50) horn.Material=Enum.Material.Neon
+        local w=Instance.new("WeldConstraint",horn) w.Part0=head w.Part1=horn
+    end
+    -- weld thân + đầu
+    local w=Instance.new("WeldConstraint",head) w.Part0=body w.Part1=head
+    local w2=Instance.new("WeldConstraint",snout) w2.Part0=head w2.Part1=snout
+    return m,body,head
+end
+
+B(pages[3],"🚗 Xe: OFF",function(b)
+    vehicleOn=not vehicleOn ON(b,vehicleOn,"🚗 Xe: ON","🚗 Xe: OFF")
+    local c=P.Character if not c then return end
+    if vehicleOn then
+        destroyModels() hideCharacter(c)
+        local hrp=c:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        model,body=makeCar(hrp.CFrame)
+        model.Parent=workspace
+        local att=Instance.new("Attachment",body)
+        local vel=Instance.new("LinearVelocity",body)
+        vel.Attachment0=att vel.MaxForce=1e6 vel.Velocity=Vector3.zero
+        vehicleConn=RS.RenderStepped:Connect(function()
+            local cam=workspace.CurrentCamera
+            local dir=Vector3.zero
+            if UIS:IsKeyDown(Enum.KeyCode.W)then dir+=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.S)then dir-=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.A)then dir-=cam.CFrame.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.D)then dir+=cam.CFrame.RightVector end
+            if dir.Magnitude>0 then vel.Velocity=dir.Unit*runSpeed else vel.Velocity=Vector3.zero end
+            body.CFrame=CFrame.new(body.Position,body.Position+cam.CFrame.LookVector)
+            local r=c:FindFirstChild("HumanoidRootPart")if r then r.CFrame=body.CFrame end
+        end)
+    else
+        destroyModels() showCharacter(c)
+    end
+end)
+
+B(pages[3],"🤖 Robot: OFF",function(b)
+    robotOn=not robotOn ON(b,robotOn,"🤖 Robot: ON","🤖 Robot: OFF")
+    local c=P.Character if not c then return end
+    if robotOn then
+        destroyModels() hideCharacter(c)
+        local hrp=c:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        model,torso=makeRobot(hrp.CFrame)
+        model.Parent=workspace
+        local att=Instance.new("Attachment",torso)
+        local vel=Instance.new("LinearVelocity",torso)
+        vel.Attachment0=att vel.MaxForce=1e6 vel.Velocity=Vector3.zero
+        vehicleConn=RS.RenderStepped:Connect(function()
+            local cam=workspace.CurrentCamera
+            local dir=Vector3.zero
+            if UIS:IsKeyDown(Enum.KeyCode.W)then dir+=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.S)then dir-=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.A)then dir-=cam.CFrame.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.D)then dir+=cam.CFrame.RightVector end
+            if dir.Magnitude>0 then vel.Velocity=dir.Unit*runSpeed else vel.Velocity=Vector3.zero end
+            torso.CFrame=CFrame.new(torso.Position,torso.Position+cam.CFrame.LookVector)
+            local r=c:FindFirstChild("HumanoidRootPart")if r then r.CFrame=torso.CFrame+Vector3.new(0,3,0) end
+        end)
+    else
+        destroyModels() showCharacter(c)
+    end
+end)
+
+B(pages[3],"🐉 Rồng: OFF",function(b)
+    dragonOn=not dragonOn ON(b,dragonOn,"🐉 Rồng: ON","🐉 Rồng: OFF")
+    local c=P.Character if not c then return end
+    if dragonOn then
+        destroyModels() hideCharacter(c)
+        local hrp=c:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        local dBody,dHead
+        model,dBody,dHead=makeDragon(hrp.CFrame)
+        model.Parent=workspace
+        local att=Instance.new("Attachment",dBody)
+        local vel=Instance.new("LinearVelocity",dBody)
+        vel.Attachment0=att vel.MaxForce=1e6 vel.Velocity=Vector3.zero
+        vehicleConn=RS.RenderStepped:Connect(function()
+            local cam=workspace.CurrentCamera
+            local dir=Vector3.zero
+            if UIS:IsKeyDown(Enum.KeyCode.W)then dir+=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.S)then dir-=cam.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.A)then dir-=cam.CFrame.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.D)then dir+=cam.CFrame.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.Space)then dir+=Vector3.new(0,1,0) end
+            if dir.Magnitude>0 then vel.Velocity=dir.Unit*runSpeed else vel.Velocity=Vector3.zero end
+            dBody.CFrame=CFrame.new(dBody.Position,dBody.Position+cam.CFrame.LookVector)
+            local r=c:FindFirstChild("HumanoidRootPart")if r then r.CFrame=dBody.CFrame+Vector3.new(0,3,0) end
+        end)
+    else
+        destroyModels() showCharacter(c)
+    end
+end)
+
+-- Khạc lửa người chơi khác
+B(pages[3],"🔥 Khạc lửa Player",function()
+    if not dragonOn or not model then return end
+    local c=P.Character if not c then return end
+    local hrp=c:FindFirstChild("HumanoidRootPart")if not hrp then return end
+    local target=nil
+    for _,p in ipairs(game:GetService("Players"):GetPlayers())do
+        if p~=P and p.Character then
+            local t= p.Character:FindFirstChild("HumanoidRootPart")
+            if t then
+                if not target or (t.Position-hrp.Position).Magnitude<(target.Position-hrp.Position).Magnitude then
+                    target=t
+                end
+            end
+        end
+    end
+    if not target then return end
+    local fire=Instance.new("Part",workspace)
+    fire.Size=Vector3.new(1,1,1) fire.Shape=Enum.PartType.Ball
+    fire.Color=Color3.fromRGB(255,100,0) fire.Material=Enum.Material.Neon
+    fire.Anchored=true
+    fire.CFrame=hrp.CFrame
+    fire.CanCollide=false
+    local startPos=hrp.Position+Vector3.new(0,3,4)
+    local endPos=target.Position
+    local dist=(endPos-startPos).Magnitude
+    local steps=30
+    for i=0,steps do
+        if not fire.Parent then break end
+        local alpha=i/steps
+        fire.Position=startPos:Lerp(endPos,alpha)
+        task.wait(0.02)
+    end
+    -- gây damage
+    local hm=target.Parent and target.Parent:FindFirstChild("Humanoid")
+    if hm then hm:TakeDamage(15) end
+    -- hiệu ứng lửa
+    for _=1,5 do
+        local p=Instance.new("Part",workspace)
+        p.Size=Vector3.new(1,1,1) p.Shape=Enum.PartType.Ball
+        p.Color=Color3.fromRGB(255,80,0) p.Material=Enum.Material.Neon
+        p.Anchored=true p.CanCollide=false
+        p.Position=endPos+Vector3.new(math.random(-2,2),math.random(0,3),math.random(-2,2))
+        task.wait(0.05)
+        p:Destroy()
+    end
+    fire:Destroy()
+end)
+
+-- ===== TAB 4: KHÁC =====
+local lgOn=false
+B(pages[4],"🚀 Giảm Lag: OFF",function(b)
+    lgOn=not lgOn ON(b,lgOn,"🚀 Giảm Lag: ON","🚀 Giảm Lag: OFF")
+    if lgOn then
+        LT.GlobalShadows=false LT.FogEnd=1000000
+        LT.EnvironmentDiffuseScale=0 LT.EnvironmentSpecularScale=0
+        for _,v in ipairs(workspace:GetDescendants())do
+            if v:IsA("ParticleEmitter")or v:IsA("Trail")or v:IsA("Smoke")or v:IsA("Fire")then v.Enabled=false end
+        end
+    else
+        LT.GlobalShadows=true LT.FogEnd=100000
+        LT.EnvironmentDiffuseScale=1 LT.EnvironmentSpecularScale=1
+        for _,v in ipairs(workspace:GetDead=Instance.new("Part",model) head.Size=Vector3.new(2,2,2)
     head.CFrame=cf*CFrame.new(0,4,0) head.Color=Color3.fromRGB(200,200,200) head.Material=Enum.Material.Metal
     local torso=Instance.new("Part",model) torso.Size=Vector3.new(4,4,2)
     torso.CFrame=cf*CFrame.new(0,1,0) torso.Color=Color3.fromRGB(220,30,30) torso.Material=Enum.Material.Metal
